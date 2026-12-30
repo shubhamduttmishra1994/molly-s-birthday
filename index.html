@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Release v1.0 🎂</title>
+  <style>
+    :root {
+      --bg: #0f111a;
+      --card: #191c2b;
+      --card-back: #22263a;
+      --accent: #ff4d8d;
+      --accent-2: #7c5cff;
+      --text: #f4f5f8;
+      --muted: #9aa0b4;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1b1e32 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 480px; }
+    header { text-align: center; margin-bottom: 20px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(124, 92, 255, 0.18);
+      color: #c4b5fd;
+      border: 1px solid rgba(124, 92, 255, 0.35);
+      margin-bottom: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    h1 { font-size: 24px; line-height: 1.25; margin-bottom: 6px; }
+    .sub { font-size: 14px; color: var(--muted); }
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      height: 8px;
+      margin: 16px 0 6px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 0.35s ease;
+    }
+    .progress-text { font-size: 12px; color: var(--muted); text-align: right; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease;
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card:active { transform: scale(0.985); }
+    .card.opened {
+      background: var(--card-back);
+      border-color: rgba(255, 77, 141, 0.45);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .card-title { font-size: 16px; font-weight: 600; }
+    .card-body {
+      margin-top: 10px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #e6e8f0;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .card.opened .card-body { display: block; animation: fadeIn 0.3s ease; }
+    .card.opened .tap-hint { display: none; }
+    .tap-hint { font-size: 13px; color: #ff85b3; margin-top: 6px; }
+
+    /* Final Gift Card */
+    .final-card {
+      margin-top: 18px;
+      background: linear-gradient(145deg, #231934, #181c2e);
+      border: 1px solid rgba(255, 77, 141, 0.35);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+    .final-card.locked { opacity: 0.72; }
+    .final-card.shake { animation: shake 0.35s ease; }
+    .voucher-box {
+      margin-top: 16px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: left;
+    }
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .field-row:last-child { border-bottom: none; }
+    .field-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .field-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; margin-top: 2px; }
+    .btn {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 12px; flex-shrink: 0; }
+    .steps { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.45; }
+
+    /* Creator Form & Gate */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
+    input, textarea {
+      width: 100%;
+      background: #11131e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 14px;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    .hidden { display: none !important; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- CREATOR VIEW (#create) -->
+    <div id="creatorView" class="panel hidden">
+      <span class="badge">git commit -m "birthday surprise"</span>
+      <h1>Create Her Reveal Link</h1>
+      <p class="sub">Fill this out on your phone. Nothing is sent to a server—everything gets encoded into your private link.</p>
+
+      <label>Her Name / Nickname</label>
+      <input id="cName" placeholder="e.g., Ananya" />
+
+      <label>Optional Passcode (leave blank for no lock)</label>
+      <input id="cPass" placeholder="e.g., 0301" />
+
+      <label>Card 1 Message</label>
+      <textarea id="c1">Happy Birthday! Since you're stuck at your aunt's place with a strict no-parcels firewall, I shipped your gift to production instead.</textarea>
+
+      <label>Card 2 Message</label>
+      <textarea id="c2">Out of all the pull requests I've ever reviewed, saying yes to spending our lives together is easily my favorite merge.</textarea>
+
+      <label>Card 3 Message</label>
+      <textarea id="c3">Zero physical boxes for relatives to inspect—just something small so you can pick out whatever you actually want.</textarea>
+
+      <label>Card 4 Message</label>
+      <textarea id="c4">Tap the final vault below to claim your birthday loot. Can't wait to celebrate properly once you're back!</textarea>
+
+      <label>Myntra 16-Digit Gift Card Number</label>
+      <input id="cCard" inputmode="numeric" placeholder="6001XXXXXXXXXXXX" />
+
+      <label>Myntra 6-Digit PIN</label>
+      <input id="cPin" inputmode="numeric" placeholder="123456" />
+
+      <button class="btn" style="width:100%; margin-top:18px; padding:13px;" onclick="buildLink()">Generate & Copy Shareable Link</button>
+      <div id="linkOut" class="hidden" style="margin-top:14px;">
+        <label>Your Secret Link (Copied!)</label>
+        <input id="finalUrl" readonly onclick="this.select()" />
+        <button class="btn" style="width:100%; margin-top:10px; background:#2b3049;" onclick="previewLink()">Preview Her Screen →</button>
+      </div>
+    </div>
+
+    <!-- PASSCODE GATE -->
+    <div id="gateView" class="panel hidden" style="text-align:center;">
+      <span class="badge">auth_required // Jan 3</span>
+      <h1>Birthday Deployment</h1>
+      <p class="sub" style="margin-bottom:14px;">Enter the secret passcode to unlock your birthday cards.</p>
+      <input id="gateInput" placeholder="Enter passcode..." style="text-align:center;" />
+      <p id="gateErr" style="color:#ff6b8b; font-size:13px; margin-top:8px;" class="hidden">Wrong passcode—try again!</p>
+      <button class="btn" style="width:100%; margin-top:14px; padding:12px;" onclick="checkPass()">Unlock</button>
+    </div>
+
+    <!-- RECIPIENT VIEW -->
+    <div id="giftView" class="hidden">
+      <header>
+        <span class="badge">v1.0.0 • Jan 3 Release</span>
+        <h1 id="heroTitle">Happy Birthday! 🎂</h1>
+        <p class="sub">Tap all 4 cards below to unlock your final surprise.</p>
+        <div class="progress-wrap"><div class="progress-bar" id="pBar"></div></div>
+        <div class="progress-text" id="pText">0 of 4 cards unlocked</div>
+      </header>
+
+      <div class="grid" id="cardsGrid"></div>
+
+      <div class="final-card locked" id="finalCard" onclick="tryUnlockFinal()">
+        <div class="card-top" style="justify-content:center;">
+          <span id="vaultBadge">🔒 LOCKED • FINAL REWARD</span>
+        </div>
+        <div class="card-title" id="vaultTitle">Flip all 4 cards above to unlock</div>
+        <div id="voucherReveal" class="voucher-box hidden" onclick="event.stopPropagation()">
+          <div style="font-weight:700; color:#ff85b3; margin-bottom:6px;">🛍️ Myntra E-Gift Card</div>
+          <div class="field-row">
+            <div>
+              <div class="field-label">16-Digit Card Number</div>
+              <div class="field-val" id="outCard"></div>
+            </div>
+            <button class="btn btn-sm" onclick="copyText('outCard', this)">Copy</button>
+          </div>
+          <div class="field-row">
+            <div>
+              <div class="field-label">6-Digit PIN</div>
+              <div class="field-val" id="outPin"></div>
+            </div>
+            <button class="btn btn-sm" onclick="copyText('outPin', this)">Copy</button>
+          </div>
+          <div class="steps">
+            <strong>How to redeem:</strong> Open Myntra App → <b>Profile</b> → <b>Payments & Currencies</b> → <b>Gift Cards</b> → <b>Add Gift Card</b>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const titles = [
+      "01 // Zero-Footprint Delivery",
+      "02 // Best Merge Yet",
+      "03 // Firewall Bypassed",
+      "04 // Ready for Production"
+    ];
+    let payload = null;
+    let opened = new Set();
+
+    function encodeData(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeData(str) {
+      str = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (str.length % 4) str += "=";
+      const bin = atob(str);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function copyRaw(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+
+    function copyText(elId, btn) {
+      const val = document.getElementById(elId).textContent.replace(/\s+/g, "");
+      copyRaw(val);
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = orig, 1500);
+    }
+
+    function buildLink() {
+      const data = {
+        n: document.getElementById("cName").value.trim(),
+        p: document.getElementById("cPass").value.trim(),
+        m: [
+          document.getElementById("c1").value.trim(),
+          document.getElementById("c2").value.trim(),
+          document.getElementById("c3").value.trim(),
+          document.getElementById("c4").value.trim()
+        ],
+        c: document.getElementById("cCard").value.replace(/\s+/g, ""),
+        k: document.getElementById("cPin").value.replace(/\s+/g, "")
+      };
+      const base = window.location.href.split("#")[0];
+      const url = `${base}#gift=${encodeData(data)}`;
+      document.getElementById("finalUrl").value = url;
+      document.getElementById("linkOut").classList.remove("hidden");
+      copyRaw(url);
+    }
+
+    function previewLink() {
+      window.location.hash = document.getElementById("finalUrl").value.split("#")[1];
+    }
+
+    function checkPass() {
+      const val = document.getElementById("gateInput").value.trim();
+      if (val.toLowerCase() === payload.p.toLowerCase()) {
+        document.getElementById("gateView").classList.add("hidden");
+        renderGift();
+      } else {
+        document.getElementById("gateErr").classList.remove("hidden");
+      }
+    }
+
+    function renderGift() {
+      document.getElementById("giftView").classList.remove("hidden");
+      if (payload.n) {
+        document.getElementById("heroTitle").textContent = `Happy Birthday, ${payload.n}! 🎂`;
+      }
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = "";
+      payload.m.forEach((msg, idx) => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <div class="card-top"><span>CARD ${idx + 1}/4</span><span id="st-${idx}">LOCKED</span></div>
+          <div class="card-title">${titles[idx]}</div>
+          <div class="tap-hint">Tap to open →</div>
+          <div class="card-body">${msg}</div>
+        `;
+        div.onclick = () => {
+          div.classList.add("opened");
+          document.getElementById(`st-${idx}`).textContent = "OPENED ✓";
+          opened.add(idx);
+          updateProgress();
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    function updateProgress() {
+      const pct = (opened.size / 4) * 100;
+      document.getElementById("pBar").style.width = `${pct}%`;
+      document.getElementById("pText").textContent = `${opened.size} of 4 cards unlocked`;
+      if (opened.size === 4) {
+        const fc = document.getElementById("finalCard");
+        fc.classList.remove("locked");
+        document.getElementById("vaultBadge").textContent = "🔓 UNLOCKED • TAP TO CLAIM";
+        document.getElementById("vaultTitle").textContent = "Your Birthday Gift Is Ready!";
+      }
+    }
+
+    function tryUnlockFinal() {
+      const fc = document.getElementById("finalCard");
+      if (opened.size < 4) {
+        fc.classList.remove("shake");
+        void fc.offsetWidth;
+        fc.classList.add("shake");
+        return;
+      }
+      document.getElementById("vaultBadge").textContent = "🎉 CLAIMED";
+      document.getElementById("vaultTitle").textContent = "Treat Yourself on Myntra";
+      const formattedCard = (payload.c || "").replace(/(.{4})/g, "$1 ").trim();
+      document.getElementById("outCard").textContent = formattedCard || "Not provided";
+      document.getElementById("outPin").textContent = payload.k || "Not provided";
+      document.getElementById("voucherReveal").classList.remove("hidden");
+    }
+
+    function init() {
+      document.getElementById("creatorView").classList.add("hidden");
+      document.getElementById("gateView").classList.add("hidden");
+      document.getElementById("giftView").classList.add("hidden");
+      const hash = window.location.hash || "";
+      if (hash.startsWith("#gift=")) {
+        try {
+          payload = decodeData(hash.slice(6));
+          if (payload.p) {
+            document.getElementById("gateView").classList.remove("hidden");
+          } else {
+            renderGift();
+          }
+          return;
+        } catch (e) {}
+      }
+      document.getElementById("creatorView").classList.remove("hidden");
+    }
+
+    window.addEventListener("hashchange", init);
+    init();
+  </script>
+</body>
+</html>
